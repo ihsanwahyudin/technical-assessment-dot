@@ -16,6 +16,7 @@
             <a class="brand" href="{{ route('dashboard') }}">{{ config('app.name') }}</a>
             <nav class="nav" aria-label="Main menu">
                 <a href="{{ route('dashboard') }}" @if (request()->routeIs('dashboard')) aria-current="page" @endif>Dashboard</a>
+                <a href="{{ route('categories.index') }}" @if (request()->routeIs('categories.*')) aria-current="page" @endif>Categories</a>
             </nav>
             <div class="account">
                 <div class="account-name">
