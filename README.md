@@ -1,5 +1,7 @@
 # E-Commerce App
 
+**English** | [Bahasa Indonesia](README.id.md)
+
 An admin panel with login and full CRUD for **products** and **categories**. It demonstrates one-to-one, one-to-many, and many-to-many [relations](#database-relations).
 
 Built with Laravel 13, MySQL, Blade, and plain HTML/CSS. There is no frontend build step, so Node.js is not needed.

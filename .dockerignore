@@ -14,4 +14,4 @@ storage/framework/views/*.php
 bootstrap/cache/*.php
 compose.yaml
 Dockerfile
-README.md
+README*.md
