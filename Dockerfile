@@ -10,8 +10,9 @@ RUN apt-get update \
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 COPY docker/apache.conf /etc/apache2/sites-available/000-default.conf
 
-# Port 8080 lets Apache run without root.
-RUN echo 'Listen 8080' > /etc/apache2/ports.conf \
+# A port above 1024 lets Apache run without root. Hosts such as Render set their own PORT.
+ENV PORT=8080
+RUN echo 'Listen ${PORT}' > /etc/apache2/ports.conf \
     && chown www-data:www-data /var/www/html
 
 USER www-data

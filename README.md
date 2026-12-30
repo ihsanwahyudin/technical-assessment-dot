@@ -84,6 +84,25 @@ Steps:
    php artisan serve
    ```
 
+## Deploying the Docker image
+
+Hosts such as Render build only the `Dockerfile`. They do not read `compose.yaml`, so no MySQL server is started there. Set these environment variables on the host:
+
+| Variable | Value |
+|---|---|
+| `APP_ENV` | `production` |
+| `APP_DEBUG` | `false` |
+| `APP_KEY` | Output of `php artisan key:generate --show` |
+| `APP_URL` | Public URL of the app, starting with `https://` |
+| `LOG_CHANNEL` | `stderr` |
+
+Then choose a database:
+
+- **SQLite, for a demo only:** set `DB_CONNECTION` to `sqlite` and leave the other `DB_*` variables out. The data is reset to the demo data whenever the host replaces the container.
+- **MySQL:** set `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD`. If the server requires TLS with a public certificate, also set `MYSQL_ATTR_SSL_CA` to `/etc/ssl/certs/ca-certificates.crt`.
+
+The container listens on the port in `PORT` (default 8080). On start it runs the migrations, and it loads the demo data if the database is empty.
+
 ## Demo accounts
 
 | Email | Password |

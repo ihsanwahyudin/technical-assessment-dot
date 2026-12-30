@@ -2,10 +2,21 @@
 # Prepares the application, then starts the web server.
 set -e
 
-# The key is generated inside the container, so no key is stored in the repository.
 if [ ! -f .env ]; then
     cp .env.example .env
-    php artisan key:generate --no-interaction
+
+    # Generate a key only when the host does not provide one, so no key is stored in the
+    # repository. On a real deployment set APP_KEY; otherwise every deploy logs users out.
+    if [ -z "$APP_KEY" ]; then
+        php artisan key:generate --no-interaction
+    fi
+fi
+
+# Optional: DB_CONNECTION=sqlite runs a demo without a MySQL server. The file lives in the
+# container, so its data is reset whenever the host replaces the container.
+if [ "$DB_CONNECTION" = "sqlite" ]; then
+    export DB_DATABASE="${DB_DATABASE:-/var/www/html/database/database.sqlite}"
+    touch "$DB_DATABASE"
 fi
 
 php artisan migrate --force --no-interaction
