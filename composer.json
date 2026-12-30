@@ -2,7 +2,7 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "dot/admin-panel",
     "type": "project",
-    "description": "Inventory admin panel: login and product CRUD with a category relation.",
+    "description": "E-commerce admin panel: login and CRUD for products and categories.",
     "keywords": [
         "laravel",
         "admin",

@@ -1,4 +1,4 @@
-# Inventory Panel
+# E-Commerce App
 
 An admin panel with login and full CRUD for **products** and **categories**. It demonstrates one-to-one, one-to-many, and many-to-many [relations](#database-relations).
 
@@ -14,94 +14,105 @@ Built with Laravel 13, MySQL, Blade, and plain HTML/CSS. There is no frontend bu
 - Server-side validation with a clear message next to each field
 - Responsive layout for desktop and mobile
 
-## Setup with Docker (recommended)
+## Setup
 
-You need only Docker with Compose v2 and about 3 GB of free disk space. PHP, Composer, and MySQL run inside the containers.
+First, get the code:
 
-1. Clone the repository, open its folder, and run:
+```bash
+git clone https://github.com/ihsanwahyudin/technical-assessment-dot.git
+cd technical-assessment-dot
+```
 
-   ```bash
-   docker compose up -d --build --wait
-   ```
+Then choose one of the two options. Both start with the same demo data.
 
-2. Open <http://localhost:8080> and log in with the [demo account](#demo-accounts).
+<table>
+<tr>
+<th width="50%">Option 1: Docker</th>
+<th width="50%">Option 2: Manual</th>
+</tr>
+<tr valign="top">
+<td>
 
-The first start creates the application key, the tables, and the dummy data. No `.env` file is needed. MySQL is not exposed to your machine, so it does not clash with a local MySQL.
+**You need**
+
+- Docker with Compose v2
+- About 3 GB of free disk space
+
+</td>
+<td>
+
+**You need**
+
+- PHP 8.3 or newer with `pdo_mysql`, `mbstring`, and `openssl`
+- Composer 2
+- MySQL 8 or newer
+
+</td>
+</tr>
+<tr valign="top">
+<td>
+
+**Step 1.** Build and start everything
+
+```bash
+docker compose up -d --build --wait
+```
+
+This also starts MySQL, creates the application key and the tables, and loads the demo data. No `.env` file is needed.
+
+**Step 2.** Open <http://localhost:8080> and log in with a [demo account](#demo-accounts)
+
+</td>
+<td>
+
+**Step 1.** Install the dependencies
+
+```bash
+composer install
+```
+
+**Step 2.** Create the database in MySQL
+
+```sql
+CREATE DATABASE dot_ecommerce_db;
+```
+
+**Step 3.** Create the environment file and the key
+
+```bash
+cp .env.example .env
+php artisan key:generate
+```
+
+The defaults are user `root` with an empty password at `127.0.0.1:3306`. If yours differ, change the `DB_*` values in `.env`.
+
+**Step 4.** Create the tables and load the demo data
+
+```bash
+php artisan migrate --seed
+```
+
+**Step 5.** Start the app
+
+```bash
+php artisan serve
+```
+
+**Step 6.** Open <http://localhost:8000> and log in with a [demo account](#demo-accounts)
+
+</td>
+</tr>
+</table>
+
+### Useful Docker commands
 
 | Task | Command |
 |---|---|
+| Use another port when 8080 is taken | `DOCKER_APP_PORT=8090 docker compose up -d --build --wait` |
 | Show the logs | `docker compose logs -f app` |
 | Run the tests | `docker compose exec app php artisan test` |
 | Stop, keep the data | `docker compose down` |
 | Stop and delete the data | `docker compose down -v` |
-
-If port 8080 is in use, choose another one:
-
-```bash
-DOCKER_APP_PORT=8090 docker compose up -d --build --wait
-```
-
-## Setup without Docker
-
-Requirements:
-
-- PHP 8.3 or newer with the `pdo_mysql`, `mbstring`, and `openssl` extensions (`pdo_sqlite` is needed only for the tests)
-- Composer 2
-- MySQL 8 or newer
-
-Steps:
-
-1. Clone the repository, open its folder, and install the dependencies:
-
-   ```bash
-   composer install
-   ```
-
-2. Create the database:
-
-   ```bash
-   mysql -u root -p -e "CREATE DATABASE dot_admin_panel CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-   ```
-
-3. Create the environment file and the application key:
-
-   ```bash
-   cp .env.example .env
-   php artisan key:generate
-   ```
-
-   The defaults are MySQL at `127.0.0.1:3306`, user `root`, empty password. If yours differ, change the `DB_*` values in `.env`.
-
-4. Create the tables and load the dummy data:
-
-   ```bash
-   php artisan migrate --seed
-   ```
-
-5. Start the application and open <http://localhost:8000>:
-
-   ```bash
-   php artisan serve
-   ```
-
-## Deploying the Docker image
-
-Hosts such as Render build only the `Dockerfile`. They do not read `compose.yaml`, so no MySQL server is started there. Set these environment variables on the host:
-
-| Variable | Value |
-|---|---|
-| `APP_ENV` | `production` |
-| `APP_DEBUG` | `false` |
-| `APP_KEY` | Output of `php artisan key:generate --show` |
-| `APP_URL` | Public URL of the app, starting with `https://` |
-| `LOG_CHANNEL` | `stderr` |
-
-Then choose a database:
-
-- **SQLite, for a demo only:** set `DB_CONNECTION` to `sqlite` and leave the other `DB_*` variables out. The data is reset to the demo data whenever the host replaces the container.
-- **MySQL:** set `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD`. If the server requires TLS with a public certificate, also set `MYSQL_ATTR_SSL_CA` to `/etc/ssl/certs/ca-certificates.crt`.
-
-The container listens on the port in `PORT` (default 8080). On start it runs the migrations, and it loads the demo data if the database is empty.
 
 ## Demo accounts
 
@@ -169,7 +180,7 @@ users (1) ───< (many) products (1) ─── (1) product_specifications
 php artisan test
 ```
 
-The tests use an in-memory SQLite database, so they never touch your MySQL data. They cover access control, login, the CRUD flow, validation, filters, and the three relations.
+The tests use an in-memory SQLite database (PHP extension `pdo_sqlite`), so they never touch your MySQL data. They cover access control, login, the CRUD flow, validation, filters, and the three relations.
 
 ## Third-party services
 
