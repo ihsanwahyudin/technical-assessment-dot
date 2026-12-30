@@ -2,16 +2,29 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RanksByProducts;
 use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 #[Fillable(['name'])]
 class Category extends Model
 {
     /** @use HasFactory<CategoryFactory> */
-    use HasFactory;
+    use HasFactory, RanksByProducts;
 
     protected $table = 'categories';
+
+    /**
+     * Many to many, through the product_has_categories pivot table.
+     *
+     * @return BelongsToMany<Product, $this>
+     */
+    public function products(): BelongsToMany
+    {
+        return $this->belongsToMany(Product::class, 'product_has_categories')
+            ->using(ProductHasCategory::class);
+    }
 }
