@@ -1,0 +1,43 @@
+name: dot-admin-panel
+
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:${DOCKER_APP_PORT:-8080}:8080"
+    environment:
+      APP_URL: http://localhost:${DOCKER_APP_PORT:-8080}
+      DB_HOST: db
+      DB_DATABASE: dot_admin_panel
+      DB_USERNAME: panel
+      DB_PASSWORD: ${DOCKER_DB_PASSWORD:-panel}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/up"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  # Reachable only by the app container, so it cannot clash with a local MySQL.
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: dot_admin_panel
+      MYSQL_USER: panel
+      MYSQL_PASSWORD: ${DOCKER_DB_PASSWORD:-panel}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      # TCP on purpose: the temporary server used during first setup only listens on a socket.
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u\"$$MYSQL_USER\" -p\"$$MYSQL_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+volumes:
+  db-data:
